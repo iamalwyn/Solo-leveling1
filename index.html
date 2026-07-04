@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE SYSTEM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#07070f; --surface:#0d0d1a; --elevated:#12122a; --border:#1e1e3f;
+  --blue:#4db8ff; --blue-bright:#00e5ff; --purple:#a855f7; --purple-dim:#6b35d9;
+  --gold:#ffd700; --danger:#ff2d55; --success:#00ff88; --warn:#ff9500;
+  --text:#e8e8ff; --text-dim:#7b7b9d; --text-mute:#3a3a5c;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background:var(--void);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(77,184,255,0.05), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(168,85,247,0.06), transparent 40%);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  padding:20px 14px 60px;
+}
+.wrap{max-width:640px;margin:0 auto;}
+
+/* ---------- Header ---------- */
+.header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;}
+.brand{font-family:'Orbitron',sans-serif;font-weight:900;font-size:15px;letter-spacing:4px;color:var(--blue-bright);text-shadow:0 0 12px rgba(0,229,255,0.5);}
+.brand span{color:var(--text-mute);font-weight:500;}
+.rank-badge{
+  font-family:'Orbitron',sans-serif;font-weight:700;font-size:12px;padding:4px 10px;
+  border:1px solid var(--purple); color:var(--purple); border-radius:4px;
+  box-shadow:0 0 10px rgba(168,85,247,0.35); letter-spacing:1px;
+}
+
+/* ---------- System Window (card) ---------- */
+.sys-window{
+  background:linear-gradient(180deg, var(--surface), var(--elevated));
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:18px;
+  margin-bottom:14px;
+  position:relative;
+  box-shadow:0 0 0 1px rgba(77,184,255,0.03), 0 8px 30px rgba(0,0,0,0.4);
+}
+.sys-window::before{
+  content:'';position:absolute;top:0;left:14px;right:14px;height:1px;
+  background:linear-gradient(90deg, transparent, var(--blue-bright), transparent);
+  opacity:0.5;
+}
+.sys-title{
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;letter-spacing:3px;
+  color:var(--text-dim); margin-bottom:14px; display:flex; align-items:center; gap:8px;
+}
+.sys-title::before{content:'';width:6px;height:6px;background:var(--blue-bright);border-radius:50%;box-shadow:0 0 8px var(--blue-bright);}
+
+/* ---------- Status window content ---------- */
+.player-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.player-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:20px;}
+.player-title{font-size:11px;color:var(--purple);letter-spacing:1px;}
+.level-block{text-align:right;}
+.level-num{font-family:'Orbitron',sans-serif;font-size:28px;font-weight:900;color:var(--blue-bright);text-shadow:0 0 14px rgba(0,229,255,0.5);line-height:1;}
+.level-label{font-size:9px;letter-spacing:2px;color:var(--text-mute);}
+
+.xp-bar-outer{height:8px;background:var(--void);border-radius:4px;overflow:hidden;border:1px solid var(--border);margin-bottom:4px;}
+.xp-bar-inner{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue-bright));box-shadow:0 0 10px var(--blue-bright);transition:width .5s ease;}
+.xp-text{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-dim);display:flex;justify-content:space-between;}
+
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
+.stat-box{background:var(--void);border:1px solid var(--border);border-radius:6px;padding:10px 12px;}
+.stat-head{display:flex;justify-content:space-between;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;margin-bottom:6px;}
+.stat-head .val{font-family:'JetBrains Mono',monospace;color:var(--blue-bright);}
+.stat-bar-outer{height:4px;background:#1a1a35;border-radius:2px;overflow:hidden;}
+.stat-bar-inner{height:100%;transition:width .5s ease;}
+
+.meta-row{display:flex;gap:10px;margin-top:14px;}
+.meta-pill{flex:1;background:var(--void);border:1px solid var(--border);border-radius:6px;padding:8px 10px;text-align:center;}
+.meta-pill .num{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:15px;}
+.meta-pill .lbl{font-size:9px;color:var(--text-mute);letter-spacing:1px;}
+.gold .num{color:var(--gold);}
+.streak .num{color:var(--warn);}
+.debuff .num{color:var(--danger);}
+
+/* ---------- Quests ---------- */
+.quest-card{
+  background:var(--surface); border:1px solid var(--border); border-radius:8px;
+  padding:12px 14px; margin-bottom:8px; display:flex; align-items:center; gap:12px;
+  transition:all .25s ease; cursor:pointer;
+}
+.quest-card:hover{border-color:var(--blue);}
+.quest-card.done{opacity:0.5; border-color:var(--success);}
+.quest-card.penalty{border-color:var(--danger); background:linear-gradient(90deg, rgba(255,45,85,0.08), var(--surface));}
+.check{
+  width:26px;height:26px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .2s ease;
+}
+.quest-card.done .check{background:var(--success);border-color:var(--success);color:#07070f;}
+.quest-card.penalty .check{border-color:var(--danger);}
+.q-body{flex:1;min-width:0;}
+.q-title{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:15px;}
+.q-sub{font-size:11px;color:var(--text-dim);}
+.q-reward{text-align:right;font-family:'JetBrains Mono',monospace;font-size:11px;}
+.q-reward .xp{color:var(--blue-bright);}
+.q-reward .gold{color:var(--gold);display:block;}
+.stat-tag{
+  font-size:9px;letter-spacing:1px;padding:2px 6px;border-radius:3px;
+  background:rgba(168,85,247,0.15);color:var(--purple);margin-right:6px;
+}
+
+/* ---------- Buttons ---------- */
+.btn{
+  font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:1px;font-size:13px;
+  background:var(--elevated); border:1px solid var(--blue); color:var(--blue-bright);
+  padding:9px 16px; border-radius:6px; cursor:pointer; transition:all .2s ease;
+}
+.btn:hover{background:rgba(77,184,255,0.12); box-shadow:0 0 14px rgba(77,184,255,0.3);}
+.btn.gold{border-color:var(--gold);color:var(--gold);}
+.btn.gold:hover{background:rgba(255,215,0,0.1); box-shadow:0 0 14px rgba(255,215,0,0.3);}
+.btn.danger{border-color:var(--danger);color:var(--danger);}
+.btn.small{padding:5px 10px;font-size:11px;}
+.btn-row{display:flex;gap:8px;margin-top:10px;}
+.btn:disabled{opacity:0.35;cursor:not-allowed;}
+
+/* ---------- Tabs ---------- */
+.tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;}
+.tab{
+  font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;
+  padding:8px 14px;border-radius:6px;border:1px solid var(--border);color:var(--text-dim);
+  cursor:pointer;white-space:nowrap;transition:all .2s ease;
+}
+.tab.active{border-color:var(--blue-bright);color:var(--blue-bright);background:rgba(77,184,255,0.08);}
+
+.hidden{display:none !important;}
+
+/* ---------- Shop ---------- */
+.shop-item{
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.shop-item .name{font-family:'Rajdhani',sans-serif;font-weight:600;font-size:14px;}
+.shop-item .cd{font-size:10px;color:var(--text-mute);}
+.add-reward-form{display:flex;gap:8px;margin-top:12px;}
+.add-reward-form input{
+  flex:1;background:var(--void);border:1px solid var(--border);border-radius:6px;
+  padding:8px 10px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;
+}
+.add-reward-form input:focus{outline:none;border-color:var(--blue);}
+
+/* ---------- Dungeon ---------- */
+.dungeon-card{
+  background:linear-gradient(135deg, rgba(107,53,217,0.12), var(--surface));
+  border:1px solid var(--purple-dim); border-radius:8px; padding:16px; margin-bottom:10px;
+}
+.dungeon-name{font-family:'Orbitron',sans-serif;font-weight:700;font-size:14px;color:var(--purple);margin-bottom:4px;}
+.dungeon-desc{font-size:12px;color:var(--text-dim);margin-bottom:10px;}
+.dungeon-progress{height:6px;background:var(--void);border-radius:3px;overflow:hidden;margin-bottom:6px;}
+.dungeon-progress-inner{height:100%;background:linear-gradient(90deg,var(--purple-dim),var(--purple));box-shadow:0 0 8px var(--purple);}
+.dungeon-days{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-mute);}
+
+/* ---------- Overlay: Level up / Penalty ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(4,4,10,0.92);z-index:999;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s ease;
+}
+.overlay.show{opacity:1;pointer-events:auto;}
+.overlay-content{text-align:center;transform:scale(0.9);transition:transform .3s ease;}
+.overlay.show .overlay-content{transform:scale(1);}
+.lvl-up-text{
+  font-family:'Orbitron',sans-serif;font-weight:900;font-size:38px;
+  background:linear-gradient(90deg,var(--blue-bright),var(--purple));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 40px rgba(0,229,255,0.4); letter-spacing:4px; margin-bottom:8px;
+}
+.lvl-up-sub{font-family:'Rajdhani',sans-serif;color:var(--text-dim);letter-spacing:2px;font-size:13px;}
+.penalty-text{
+  font-family:'Orbitron',sans-serif;font-weight:900;font-size:26px;color:var(--danger);
+  text-shadow:0 0 30px rgba(255,45,85,0.6); letter-spacing:2px;margin-bottom:10px;
+  animation:pulse-red 1s infinite;
+}
+@keyframes pulse-red{0%,100%{opacity:1;}50%{opacity:0.6;}}
+.overlay-sub{font-size:13px;color:var(--text-dim);max-width:320px;margin:0 auto 20px;line-height:1.5;}
+
+/* ---------- Empty state ---------- */
+.empty{text-align:center;padding:30px 10px;color:var(--text-mute);font-size:13px;}
+
+/* ======================================================
+   COMPACT STATUS WINDOW
+   ====================================================== */
+.compact-window{padding:14px 16px;}
+.sys-title .chevron{float:right;color:var(--text-dim);transition:transform .3s ease;font-size:14px;}
+
+.player-row.compact{display:flex;align-items:center;gap:12px;}
+.pfp-ring{
+  width:44px;height:44px;border-radius:50%;flex-shrink:0;
+  background:conic-gradient(var(--blue-bright), var(--purple), var(--blue-bright));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 14px rgba(77,184,255,0.35);
+}
+.pfp-level{
+  width:36px;height:36px;border-radius:50%;background:var(--void);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Orbitron',sans-serif;font-weight:900;font-size:14px;color:var(--blue-bright);
+}
+.player-core{flex:1;min-width:0;}
+.player-core .player-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:15px;margin-bottom:4px;}
+.player-core .xp-bar-outer{height:6px;margin-bottom:3px;}
+.player-core .xp-text{font-size:9px;}
+.mini-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;}
+.mini-gold{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);font-weight:600;}
+.mini-streak{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--warn);}
+
+.stats-strip{
+  display:grid; grid-template-columns:repeat(5,1fr); gap:6px;
+  margin-top:12px;
+}
+.stat-chip{
+  background:var(--void); border:1px solid var(--border); border-radius:6px;
+  padding:6px 5px; min-width:0;
+}
+.stat-chip-head{
+  display:flex; justify-content:space-between; align-items:baseline;
+  font-family:'JetBrains Mono',monospace; margin-bottom:4px;
+}
+.stat-chip-key{ font-size:9px; font-weight:600; letter-spacing:0.5px; }
+.stat-chip-val{ font-size:11px; font-weight:600; color:var(--text); display:inline-block; }
+.stat-bar-outer{height:3px;background:#1a1a35;border-radius:2px;overflow:hidden;}
+.stat-bar-inner{height:100%;transition:width .5s ease;}
+
+/* XP bar shine sweep */
+.xp-bar-inner{position:relative;overflow:hidden;}
+.xp-shine{
+  position:absolute;top:0;left:0;height:100%;width:40%;
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+  animation:xp-sweep 2.2s ease-in-out infinite;
+}
+@keyframes xp-sweep{
+  0%{ transform:translateX(-120%); }
+  100%{ transform:translateX(320%); }
+}
+
+/* Stat value bump when it changes */
+.stat-chip-val.bump{ animation:bump .4s ease; }
+@keyframes bump{
+  0%{ transform:scale(1); }
+  40%{ transform:scale(1.4); color:var(--success); }
+  100%{ transform:scale(1); }
+}
+.stat-bar-inner{ transition: width .6s cubic-bezier(.34,1.56,.64,1); }
+
+/* Generic pulse-pop for gold/streak counters */
+.pulse-pop{ animation:pop-scale .4s cubic-bezier(.34,1.56,.64,1); }
+@keyframes pop-scale{
+  0%{ transform:scale(1); }
+  50%{ transform:scale(1.35); }
+  100%{ transform:scale(1); }
+}
+
+/* Quest card completion feedback */
+.quest-card{ transition:background .3s ease, border-color .3s ease, transform .15s ease; }
+.quest-card:active{ transform:scale(0.98); }
+.quest-card.done{ animation:quest-complete-flash .5s ease; }
+@keyframes quest-complete-flash{
+  0%{ background:rgba(0,255,136,0.18); border-color:var(--success); }
+  100%{ background:var(--surface); }
+}
+.check{ transition:all .25s cubic-bezier(.34,1.56,.64,1); }
+.quest-card.done .check{ animation:check-pop .35s cubic-bezier(.34,1.56,.64,1); }
+@keyframes check-pop{
+  0%{ transform:scale(0) rotate(-45deg); }
+  60%{ transform:scale(1.3) rotate(10deg); }
+  100%{ transform:scale(1) rotate(0deg); }
+}
+
+/* Floating "+XP / +Gold" popup on quest completion */
+.floating-reward{
+  position:fixed; transform:translate(-50%,-10px);
+  pointer-events:none; z-index:500;
+  font-family:'JetBrains Mono',monospace; font-weight:600; font-size:13px;
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  animation:float-up 1.1s ease-out forwards;
+}
+.floating-reward .fr-xp{color:var(--blue-bright); text-shadow:0 0 8px rgba(0,229,255,0.7);}
+.floating-reward .fr-gold{color:var(--gold); text-shadow:0 0 8px rgba(255,215,0,0.6);}
+@keyframes float-up{
+  0%{ opacity:0; transform:translate(-50%,10px) scale(0.8); }
+  20%{ opacity:1; transform:translate(-50%,-10px) scale(1.1); }
+  100%{ opacity:0; transform:translate(-50%,-70px) scale(1); }
+}
+
+/* Buttons — satisfying press feedback */
+.btn{ transition:all .2s ease, transform .1s ease; }
+.btn:active{ transform:scale(0.94); }
+
+/* Tab switch fade/slide */
+[id^="tab-"]{ animation:tab-in .3s ease; }
+@keyframes tab-in{
+  0%{ opacity:0; transform:translateY(6px); }
+  100%{ opacity:1; transform:translateY(0); }
+}
+.tab{ transition:all .25s ease; }
+
+/* Level-up overlay: burst rings */
+.overlay-content{ position:relative; }
+.burst-ring{
+  position:absolute; top:50%; left:50%; width:10px; height:10px; border-radius:50%;
+  border:2px solid var(--blue-bright); transform:translate(-50%,-50%);
+  opacity:0; pointer-events:none;
+}
+.overlay.show .burst-ring{ animation:burst-out 1s ease-out forwards; }
+.overlay.show .burst-ring.r2{ animation-delay:.15s; border-color:var(--purple); }
+.overlay.show .burst-ring.r3{ animation-delay:.3s; }
+@keyframes burst-out{
+  0%{ width:10px; height:10px; opacity:0.9; }
+  100%{ width:340px; height:340px; opacity:0; }
+}
+.lvl-up-text{ animation:lvl-text-in .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes lvl-text-in{
+  0%{ opacity:0; transform:scale(0.4) rotate(-6deg); }
+  60%{ opacity:1; transform:scale(1.1) rotate(2deg); }
+  100%{ opacity:1; transform:scale(1) rotate(0); }
+}
+
+@media(max-width:400px){
+  .stats-grid{grid-template-columns:1fr;}
+}
+
+/* ======================================================
+   WELCOME / BOOT-UP OVERLAY
+   ====================================================== */
+.welcome-content{ max-width:300px; }
+
+.tap-prompt{
+  font-family:'Rajdhani',sans-serif; font-weight:700; font-size:15px; letter-spacing:3px;
+  color:var(--blue-bright); cursor:pointer;
+  animation:tap-pulse 1.6s ease-in-out infinite;
+}
+@keyframes tap-pulse{
+  0%,100%{ opacity:0.5; } 50%{ opacity:1; }
+}
+
+.boot-bar{
+  width:220px; height:3px; background:var(--void); border:1px solid var(--border);
+  border-radius:2px; overflow:hidden; margin:0 auto 22px;
+}
+.boot-bar-inner{
+  height:100%; width:0%; background:linear-gradient(90deg,var(--blue),var(--blue-bright));
+  box-shadow:0 0 10px var(--blue-bright);
+}
+.boot-bar-inner.run{ animation:boot-load 1.8s ease forwards; }
+@keyframes boot-load{ to{ width:100%; } }
+
+.welcome-title{
+  font-family:'Orbitron',sans-serif; font-weight:900; font-size:24px; letter-spacing:2px;
+  background:linear-gradient(90deg,var(--blue-bright),var(--purple));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  text-shadow:0 0 30px rgba(0,229,255,0.3);
+  margin-bottom:10px;
+  min-height:30px;
+}
+.type-cursor{
+  -webkit-text-fill-color:var(--blue-bright); color:var(--blue-bright);
+  animation:cursor-blink 0.8s step-end infinite;
+}
+@keyframes cursor-blink{ 0%,100%{ opacity:1; } 50%{ opacity:0; } }
+
+/* Music toggle — small floating pill, bottom-right */
+.music-toggle{
+  position:fixed; bottom:18px; right:18px; z-index:400;
+  width:42px; height:42px; border-radius:50%;
+  background:var(--elevated); border:1px solid var(--border);
+  color:var(--text-dim); font-size:17px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 14px rgba(0,0,0,0.4);
+  transition:all .25s ease;
+}
+.music-toggle:active{ transform:scale(0.9); }
+.music-toggle.playing{
+  border-color:var(--blue-bright); color:var(--blue-bright);
+  box-shadow:0 0 14px rgba(0,229,255,0.4);
+  animation:music-pulse 2s ease-in-out infinite;
+}
+@keyframes music-pulse{
+  0%,100%{ box-shadow:0 0 10px rgba(0,229,255,0.3); }
+  50%{ box-shadow:0 0 20px rgba(0,229,255,0.55); }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="header">
+    <div class="brand">THE <span>SYSTEM</span></div>
+    <div class="rank-badge" id="rankBadge">E-RANK</div>
+  </div>
+
+  <!-- STATUS WINDOW -->
+  <div class="sys-window compact-window" id="statusWindow">
+    <div class="sys-title">STATUS WINDOW</div>
+
+    <div class="player-row compact">
+      <div class="pfp-ring"><div class="pfp-level" id="levelNumMini">1</div></div>
+      <div class="player-core">
+        <div class="player-name" id="playerName">Hunter</div>
+        <div class="xp-bar-outer"><div class="xp-bar-inner" id="xpBarInner" style="width:0%"><div class="xp-shine"></div></div></div>
+        <div class="xp-text"><span id="xpCurrent">0 XP</span><span id="xpNeeded">100 XP to next level</span></div>
+      </div>
+      <div class="mini-meta">
+        <span class="mini-gold" id="goldAmtMini">0G</span>
+        <span class="mini-streak" id="streakAmtMini">🔥0</span>
+      </div>
+    </div>
+
+    <div class="stats-strip" id="statsGrid"></div>
+
+    <div class="meta-row" id="debuffRow">
+      <div class="meta-pill debuff"><div class="num" id="debuffAmt">STABLE</div><div class="lbl">STATUS</div></div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" data-tab="quests">DAILY QUESTS</div>
+    <div class="tab" data-tab="dungeon">DUNGEONS</div>
+    <div class="tab" data-tab="shop">SHOP</div>
+  </div>
+
+  <!-- QUESTS TAB -->
+  <div id="tab-quests">
+    <div class="sys-window">
+      <div class="sys-title">TODAY'S QUEST LOG</div>
+      <div id="questList"></div>
+      <div class="empty" id="questEmpty" style="display:none;">All quests complete. The System is watching for tomorrow.</div>
+    </div>
+  </div>
+
+  <!-- DUNGEON TAB -->
+  <div id="tab-dungeon" class="hidden">
+    <div class="sys-window">
+      <div class="sys-title">ACTIVE DUNGEON</div>
+      <div id="dungeonActive"></div>
+      <div class="empty" id="dungeonEmpty">No active dungeon. Enter one to take on a major challenge.</div>
+    </div>
+    <div class="sys-window">
+      <div class="sys-title">START A DUNGEON</div>
+      <div class="add-reward-form">
+        <input type="text" id="dungeonNameInput" placeholder="Dungeon name (e.g. Clean the House)">
+      </div>
+      <div class="add-reward-form">
+        <input type="number" id="dungeonDaysInput" placeholder="Duration (days)" min="1" max="30" style="max-width:140px;">
+        <input type="number" id="dungeonXpInput" placeholder="XP reward" min="50" style="max-width:140px;">
+      </div>
+      <div class="btn-row"><button class="btn" id="startDungeonBtn">ENTER DUNGEON</button></div>
+    </div>
+  </div>
+
+  <!-- SHOP TAB -->
+  <div id="tab-shop" class="hidden">
+    <div class="sys-window">
+      <div class="sys-title">SHOP — SPEND YOUR GOLD</div>
+      <div id="shopList"></div>
+      <div class="empty" id="shopEmpty" style="display:none;">No rewards yet. Add one below.</div>
+    </div>
+    <div class="sys-window">
+      <div class="sys-title">ADD A REAL-LIFE REWARD</div>
+      <div class="add-reward-form">
+        <input type="text" id="rewardNameInput" placeholder="e.g. 1 Hour Gaming">
+      </div>
+      <div class="add-reward-form">
+        <input type="number" id="rewardCostInput" placeholder="Gold cost" min="1" style="max-width:120px;">
+        <input type="number" id="rewardCooldownInput" placeholder="Cooldown (hrs)" min="0" style="max-width:140px;">
+      </div>
+      <div class="btn-row"><button class="btn gold" id="addRewardBtn">ADD TO SHOP</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- OVERLAYS -->
+<div class="overlay" id="levelUpOverlay">
+  <div class="overlay-content">
+    <div class="burst-ring"></div>
+    <div class="burst-ring r2"></div>
+    <div class="burst-ring r3"></div>
+    <div class="lvl-up-text">LEVEL UP</div>
+    <div class="lvl-up-sub" id="levelUpSub">YOU HAVE REACHED LEVEL 2</div>
+    <button class="btn" onclick="closeOverlay('levelUpOverlay')">CONTINUE</button>
+  </div>
+</div>
+
+<div class="overlay" id="penaltyOverlay">
+  <div class="overlay-content">
+    <div class="penalty-text">⚠ PENALTY ISSUED ⚠</div>
+    <div class="overlay-sub" id="penaltySub">The System does not tolerate weakness. Complete the penalty quest within 12 hours or suffer a debuff.</div>
+    <button class="btn danger" onclick="closeOverlay('penaltyOverlay')">ACCEPT</button>
+  </div>
+</div>
+
+<!-- WELCOME / BOOT-UP OVERLAY -->
+<div class="overlay show" id="welcomeOverlay">
+  <div class="overlay-content welcome-content">
+    <div class="boot-bar"><div class="boot-bar-inner" id="bootBarInner"></div></div>
+    <div class="welcome-title" id="welcomeTitle"><span id="welcomeTypedText"></span><span class="type-cursor" id="typeCursor">|</span></div>
+  </div>
+</div>
+
+<!-- MUSIC TOGGLE -->
+<button class="music-toggle" id="musicToggle" onclick="toggleMusic()" title="Toggle ambient music">🔇</button>
+
+<!-- Background music: a real CC0 (public domain) track — "Slow Stride" by isaiah658,
+     hosted on OpenGameArt.org. CC0 means no license/attribution is required at all. -->
+<audio id="bgMusic" loop preload="none" src="https://opengameart.org/sites/default/files/Slow%20Stride%20Loop_0.ogg"></audio>
+
+<script>
+/* ===================== DATA MODEL ===================== */
+const STAT_META = {
+  STR:{label:'STRENGTH', color:'#ff2d55'},
+  AGI:{label:'AGILITY', color:'#00ff88'},
+  INT:{label:'INTELLIGENCE', color:'#4db8ff'},
+  VIT:{label:'VITALITY', color:'#ff9500'},
+  SEN:{label:'SENSE', color:'#a855f7'}
+};
+
+const DEFAULT_QUESTS = [
+  {id:'q_str', stat:'STR', title:'Strength Training', sub:'100 pushups (or 30 min lifting)', xp:80, gold:15},
+  {id:'q_agi', stat:'AGI', title:'Endurance Run', sub:'5km run (or 20 min cardio)', xp:80, gold:15},
+  {id:'q_int', stat:'INT', title:'Study Session', sub:'1 hour of focused learning', xp:80, gold:15},
+  {id:'q_vit', stat:'VIT', title:'Hydration & Rest', sub:'8 glasses water + 7h sleep', xp:60, gold:10},
+  {id:'q_sen', stat:'SEN', title:'Mindfulness', sub:'10 min meditation / journaling', xp:60, gold:10},
+];
+
+const RANKS = [
+  {name:'E-RANK', min:1}, {name:'D-RANK', min:11}, {name:'C-RANK', min:21},
+  {name:'B-RANK', min:36}, {name:'A-RANK', min:51}, {name:'S-RANK', min:71}
+];
+
+// Uses the device's LOCAL date, not UTC — so "today" actually changes at
+// midnight in the user's own timezone, not at UTC midnight.
+const todayStr = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+};
+
+function defaultState(){
+  return {
+    name:'Hunter',
+    title:'Awakened',
+    level:1,
+    xp:0,
+    gold:0,
+    streak:0,
+    lastCompletedDate:null,
+    debuff:null, // {type, xpModifier, expiresAt}
+    stats:{STR:10,AGI:10,INT:10,VIT:10,SEN:10},
+    questDate: todayStr(),
+    quests: DEFAULT_QUESTS.map(q=>({...q, status:'pending'})),
+    penaltyQuests: [], // active penalty quests
+    consecutiveFails: 0,
+    dungeon: null, // {name, days, xpReward, startedAt, progress}
+    shopItems: [
+      {id:'r1', name:'1 Hour Gaming Session', cost:50, cooldown:24, lastUsed:null},
+      {id:'r2', name:'Cheat Meal', cost:80, cooldown:48, lastUsed:null},
+      {id:'r3', name:'Sleep-In Pass', cost:30, cooldown:72, lastUsed:null},
+    ]
+  };
+}
+
+let state = load();
+
+function load(){
+  try{
+    const raw = localStorage.getItem('theSystemState');
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return {...defaultState(), ...parsed};
+  }catch(e){ return defaultState(); }
+}
+function save(){ localStorage.setItem('theSystemState', JSON.stringify(state)); }
+
+/* ===================== DAILY RESET / PENALTY CHECK ===================== */
+function checkDailyReset(){
+  const today = todayStr();
+  if(state.questDate === today) return;
+
+  // Day changed — evaluate yesterday's incomplete quests
+  const incomplete = state.quests.filter(q=>q.status==='pending');
+  const allDone = incomplete.length === 0;
+
+  if(allDone && state.quests.length>0){
+    // streak continues
+    state.streak += 1;
+    state.consecutiveFails = 0;
+  } else if(state.quests.length>0){
+    // failed quests -> issue penalty quests, break streak
+    state.streak = 0;
+    state.consecutiveFails += 1;
+    state.penaltyQuests = incomplete.map(q=>({
+      id:'p_'+q.id+'_'+Date.now(),
+      stat:q.stat,
+      title:'PENALTY: '+q.title,
+      sub:'Double target — 12hr window',
+      xp:Math.floor(q.xp*0.5),
+      gold:0,
+      status:'pending',
+      isPenalty:true
+    }));
+    applyDebuff();
+  }
+
+  // reset quests for new day — keep the SAME quest set (including custom edits/additions),
+  // just clear completion status and any earned-reward tracking
+  state.quests = state.quests.map(q=>{
+    const {earnedXp, earnedGold, earnedStat, ...rest} = q;
+    return {...rest, status:'pending'};
+  });
+  state.questDate = today;
+
+  // expire old debuff if past expiry
+  if(state.debuff && state.debuff.expiresAt && new Date(state.debuff.expiresAt) < new Date()){
+    state.debuff = null;
+  }
+  save();
+}
+
+function applyDebuff(){
+  const tiers = [
+    {type:'Fatigued', mod:0.9},
+    {type:'Weakened', mod:0.85},
+    {type:'Cursed', mod:0.75},
+  ];
+  const tier = tiers[Math.min(state.consecutiveFails-1, tiers.length-1)];
+  const expires = new Date();
+  expires.setHours(expires.getHours()+24);
+  state.debuff = {type:tier.type, xpModifier:tier.mod, expiresAt:expires.toISOString()};
+}
+
+/* ===================== XP / LEVEL LOGIC ===================== */
+function xpToNextLevel(level){
+  return Math.floor(100 * Math.pow(level, 1.6));
+}
+
+function getRank(level){
+  let current = RANKS[0];
+  for(const r of RANKS){ if(level >= r.min) current = r; }
+  return current.name;
+}
+
+function grantXP(baseXp, stat){
+  let modifier = 1;
+  if(state.debuff) modifier *= state.debuff.xpModifier;
+  if(state.streak >= 30) modifier *= 1.5;
+  else if(state.streak >= 7) modifier *= 1.25;
+  else if(state.streak >= 3) modifier *= 1.1;
+
+  const finalXp = Math.floor(baseXp * modifier);
+  state.xp += finalXp;
+  if(stat && state.stats[stat] !== undefined){
+    state.stats[stat] += 1; // small stat growth per quest
+  }
+
+  let leveledUp = false;
+  while(state.xp >= xpToNextLevel(state.level)){
+    state.xp -= xpToNextLevel(state.level);
+    state.level += 1;
+    leveledUp = true;
+  }
+  return {finalXp, leveledUp};
+}
+
+// Reverses XP/level/stat granted by a quest completion (used when unmarking)
+function revertXP(finalXp, stat){
+  let leveledDown = false;
+  state.xp -= finalXp;
+  while(state.xp < 0 && state.level > 1){
+    state.level -= 1;
+    state.xp += xpToNextLevel(state.level);
+    leveledDown = true;
+  }
+  if(state.xp < 0) state.xp = 0;
+  if(stat && state.stats[stat] !== undefined){
+    state.stats[stat] = Math.max(0, state.stats[stat] - 1);
+  }
+  return {leveledDown};
+}
+
+/* ===================== QUEST ACTIONS ===================== */
+let editingQuestId = null;
+
+function toggleQuest(id, isPenalty, evt){
+  const list = isPenalty ? state.penaltyQuests : state.quests;
+  const q = list.find(x=>x.id===id);
+  if(!q) return;
+
+  if(q.status !== 'completed'){
+    const result = grantXP(q.xp, q.stat);
+    state.gold += q.gold;
+    q.status = 'completed';
+    q.earnedXp = result.finalXp;
+    q.earnedGold = q.gold;
+    q.earnedStat = q.stat;
+
+    save();
+    render();
+    sfxQuestComplete();
+    if(evt) spawnFloatingReward(evt, result.finalXp, q.gold);
+    if(result.leveledUp) showLevelUp();
+  } else {
+    revertXP(q.earnedXp || 0, q.earnedStat);
+    state.gold = Math.max(0, state.gold - (q.earnedGold || 0));
+    q.status = 'pending';
+    delete q.earnedXp;
+    delete q.earnedGold;
+    delete q.earnedStat;
+
+    save();
+    render();
+    sfxQuestUndo();
+  }
+}
+
+/* ===================== QUEST EDITING ===================== */
+// Fixed reward table — points are never user-editable, only tied to the stat chosen
+const STAT_REWARDS = {
+  STR:{xp:80, gold:15}, AGI:{xp:80, gold:15}, INT:{xp:80, gold:15},
+  VIT:{xp:60, gold:10}, SEN:{xp:60, gold:10}
+};
+
+
+function startEditQuest(id){ editingQuestId = id; render(); }
+function cancelEditQuest(){ editingQuestId = null; render(); }
+
+function saveEditQuest(id){
+  const q = state.quests.find(x=>x.id===id);
+  if(!q) return;
+  const title = document.getElementById('edit_title_'+id).value.trim();
+  const sub = document.getElementById('edit_sub_'+id).value.trim();
+  const stat = document.getElementById('edit_stat_'+id).value;
+  if(title) q.title = title;
+  q.sub = sub;
+  // if stat changes, reward auto-updates to that stat's fixed value (never user-set)
+  if(stat !== q.stat){
+    q.stat = stat;
+    const reward = STAT_REWARDS[stat];
+    q.xp = reward.xp;
+    q.gold = reward.gold;
+  }
+  editingQuestId = null;
+  save();
+  render();
+}
+
+/* ===================== SHOP ACTIONS ===================== */
+function redeemReward(id){
+  const item = state.shopItems.find(x=>x.id===id);
+  if(!item) return;
+  if(state.gold < item.cost) return;
+  if(item.lastUsed){
+    const availableAt = new Date(item.lastUsed);
+    availableAt.setHours(availableAt.getHours()+item.cooldown);
+    if(new Date() < availableAt) return;
+  }
+  state.gold -= item.cost;
+  item.lastUsed = new Date().toISOString();
+  save();
+  render();
+  sfxGoldSpend();
+}
+
+function addRewardFromForm(){
+  const name = document.getElementById('rewardNameInput').value.trim();
+  const cost = parseInt(document.getElementById('rewardCostInput').value);
+  const cooldown = parseInt(document.getElementById('rewardCooldownInput').value) || 24;
+  if(!name || !cost) return;
+  state.shopItems.push({id:'r_'+Date.now(), name, cost, cooldown, lastUsed:null});
+  document.getElementById('rewardNameInput').value='';
+  document.getElementById('rewardCostInput').value='';
+  document.getElementById('rewardCooldownInput').value='';
+  save();
+  render();
+}
+
+/* ===================== DUNGEON ACTIONS ===================== */
+function startDungeon(){
+  const name = document.getElementById('dungeonNameInput').value.trim();
+  const days = parseInt(document.getElementById('dungeonDaysInput').value) || 7;
+  const xpReward = parseInt(document.getElementById('dungeonXpInput').value) || 500;
+  if(!name) return;
+  state.dungeon = {name, days, xpReward, startedAt:new Date().toISOString(), progress:0};
+  document.getElementById('dungeonNameInput').value='';
+  document.getElementById('dungeonDaysInput').value='';
+  document.getElementById('dungeonXpInput').value='';
+  save();
+  render();
+}
+
+function advanceDungeon(){
+  if(!state.dungeon) return;
+  state.dungeon.progress += 1;
+  if(state.dungeon.progress >= state.dungeon.days){
+    const result = grantXP(state.dungeon.xpReward, null);
+    state.gold += Math.floor(state.dungeon.xpReward/5);
+    state.dungeon = null;
+    save();
+    render();
+    sfxDungeonClear();
+    showLevelUp('DUNGEON CLEARED', result.leveledUp);
+    return;
+  }
+  save();
+  render();
+  sfxDungeonProgress();
+}
+
+function abandonDungeon(){
+  state.dungeon = null;
+  save();
+  render();
+}
+
+/* ===================== OVERLAYS ===================== */
+function showLevelUp(customTitle, leveledUp){
+  const el = document.getElementById('levelUpOverlay');
+  document.querySelector('#levelUpOverlay .lvl-up-text').textContent = customTitle || 'LEVEL UP';
+  document.getElementById('levelUpSub').textContent = customTitle
+    ? 'REWARDS GRANTED' + (leveledUp ? ' — LEVEL INCREASED' : '')
+    : 'YOU HAVE REACHED LEVEL ' + state.level;
+  el.classList.add('show');
+  if(!customTitle) sfxLevelUp(); // dungeon-clear already played its own sound before this is called
+}
+function closeOverlay(id){ document.getElementById(id).classList.remove('show'); }
+
+/* ---- Satisfaction layer: small juice helpers ---- */
+function pulseEl(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.classList.remove('pulse-pop');
+  void el.offsetWidth; // restart animation
+  el.classList.add('pulse-pop');
+}
+
+function spawnFloatingReward(evt, xp, gold){
+  const target = evt.currentTarget || evt.target;
+  const rect = target.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'floating-reward';
+  el.style.left = (rect.left + rect.width/2) + 'px';
+  el.style.top = rect.top + 'px';
+  el.innerHTML = `<span class="fr-xp">+${xp} XP</span>${gold>0 ? `<span class="fr-gold">+${gold}G</span>` : ''}`;
+  document.body.appendChild(el);
+  setTimeout(()=> el.remove(), 1100);
+}
+
+/* ===================== RENDER ===================== */
+let prevGold = null, prevStreak = null;
+
+function render(){
+  document.getElementById('playerName').textContent = state.name;
+  document.getElementById('levelNumMini').textContent = state.level;
+  document.getElementById('rankBadge').textContent = getRank(state.level);
+
+  const needed = xpToNextLevel(state.level);
+  const pct = Math.min(100, (state.xp/needed)*100);
+  document.getElementById('xpBarInner').style.width = pct+'%';
+  document.getElementById('xpCurrent').textContent = state.xp+' XP';
+  document.getElementById('xpNeeded').textContent = needed+' XP to next level';
+
+  // compact stat strip — small chips, animated bar fill + number bump on change
+  const grid = document.getElementById('statsGrid');
+  const prevVals = window.__prevStats || {};
+  grid.innerHTML = '';
+  Object.entries(state.stats).forEach(([key,val])=>{
+    const meta = STAT_META[key];
+    const barPct = Math.min(100, (val/100)*100);
+    const bumped = prevVals[key] !== undefined && prevVals[key] !== val;
+    grid.innerHTML += `
+      <div class="stat-chip">
+        <div class="stat-chip-head"><span class="stat-chip-key" style="color:${meta.color}">${key}</span><span class="stat-chip-val ${bumped?'bump':''}">${val}</span></div>
+        <div class="stat-bar-outer"><div class="stat-bar-inner" style="width:${barPct}%;background:${meta.color};box-shadow:0 0 6px ${meta.color};"></div></div>
+      </div>`;
+  });
+  window.__prevStats = {...state.stats};
+
+  document.getElementById('goldAmtMini').textContent = state.gold+'G';
+  document.getElementById('streakAmtMini').textContent = '🔥'+state.streak;
+  document.getElementById('debuffAmt').textContent = state.debuff ? state.debuff.type.toUpperCase() : 'STABLE';
+  document.getElementById('debuffAmt').style.color = state.debuff ? 'var(--danger)' : 'var(--success)';
+
+  // tiny pop animation when gold or streak actually changes
+  if(prevGold !== null && prevGold !== state.gold){
+    pulseEl('goldAmtMini');
+  }
+  if(prevStreak !== null && prevStreak !== state.streak && state.streak > prevStreak){
+    pulseEl('streakAmtMini');
+  }
+  prevGold = state.gold;
+  prevStreak = state.streak;
+
+  renderQuests();
+  renderShop();
+  renderDungeon();
+}
+
+function renderQuests(){
+  const list = document.getElementById('questList');
+  list.innerHTML = '';
+
+  const all = [...state.penaltyQuests, ...state.quests];
+  if(all.length === 0){
+    document.getElementById('questEmpty').style.display='block';
+    return;
+  }
+  document.getElementById('questEmpty').style.display='none';
+
+  all.forEach(q=>{
+    const meta = STAT_META[q.stat];
+    const done = q.status==='completed';
+
+    if(editingQuestId === q.id && !q.isPenalty){
+      const statOptions = Object.keys(STAT_META).map(s=>
+        `<option value="${s}" ${s===q.stat?'selected':''}>${STAT_META[s].label}</option>`).join('');
+      list.innerHTML += `
+        <div class="quest-card" style="display:block;cursor:default;">
+          <div class="add-reward-form" style="margin-bottom:6px;">
+            <input type="text" id="edit_title_${q.id}" value="${q.title.replace(/"/g,'&quot;')}" placeholder="Title">
+          </div>
+          <div class="add-reward-form" style="margin-bottom:6px;">
+            <input type="text" id="edit_sub_${q.id}" value="${(q.sub||'').replace(/"/g,'&quot;')}" placeholder="Target / description">
+          </div>
+          <div class="add-reward-form" style="margin-bottom:10px;">
+            <select id="edit_stat_${q.id}" style="background:var(--void);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:8px;font-size:13px;">${statOptions}</select>
+          </div>
+          <div class="btn-row" style="margin-top:0;">
+            <button class="btn small" onclick="saveEditQuest('${q.id}')">SAVE</button>
+            <button class="btn small" onclick="cancelEditQuest()">CANCEL</button>
+          </div>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML += `
+      <div class="quest-card ${done?'done':''} ${q.isPenalty?'penalty':''}" id="qc_${q.id}">
+        <div class="check" onclick="toggleQuest('${q.id}', ${!!q.isPenalty}, event)">${done?'✓':''}</div>
+        <div class="q-body" onclick="${q.isPenalty ? `toggleQuest('${q.id}', true, event)` : `startEditQuest('${q.id}')`}">
+          <div class="q-title"><span class="stat-tag">${meta.label}</span>${q.title}</div>
+          <div class="q-sub">${q.sub}</div>
+        </div>
+        <div class="q-reward" onclick="toggleQuest('${q.id}', ${!!q.isPenalty}, event)">
+          <span class="xp">+${q.xp} XP</span>
+          ${q.gold>0 ? `<span class="gold">+${q.gold}G</span>` : ''}
+        </div>
+      </div>`;
+  });
+}
+
+function renderShop(){
+  const list = document.getElementById('shopList');
+  list.innerHTML = '';
+  if(state.shopItems.length===0){
+    document.getElementById('shopEmpty').style.display='block';
+    return;
+  }
+  document.getElementById('shopEmpty').style.display='none';
+
+  state.shopItems.forEach(item=>{
+    let onCooldown = false;
+    let cdText = '';
+    if(item.lastUsed){
+      const availableAt = new Date(item.lastUsed);
+      availableAt.setHours(availableAt.getHours()+item.cooldown);
+      if(new Date() < availableAt){
+        onCooldown = true;
+        const hrsLeft = Math.ceil((availableAt-new Date())/3600000);
+        cdText = `On cooldown — ${hrsLeft}h left`;
+      }
+    }
+    const canAfford = state.gold >= item.cost;
+    list.innerHTML += `
+      <div class="shop-item">
+        <div>
+          <div class="name">${item.name}</div>
+          <div class="cd">${onCooldown ? cdText : item.cooldown+'h cooldown'}</div>
+        </div>
+        <button class="btn gold small" ${(!canAfford||onCooldown)?'disabled':''} onclick="redeemReward('${item.id}')">${item.cost}G</button>
+      </div>`;
+  });
+}
+
+function renderDungeon(){
+  const activeEl = document.getElementById('dungeonActive');
+  const emptyEl = document.getElementById('dungeonEmpty');
+  if(!state.dungeon){
+    activeEl.innerHTML = '';
+    emptyEl.style.display='block';
+    return;
+  }
+  emptyEl.style.display='none';
+  const d = state.dungeon;
+  const pct = Math.min(100, (d.progress/d.days)*100);
+  activeEl.innerHTML = `
+    <div class="dungeon-card">
+      <div class="dungeon-name">⚔ ${d.name}</div>
+      <div class="dungeon-desc">Boss Raid — clear all checkpoints to earn ${d.xpReward} XP</div>
+      <div class="dungeon-progress"><div class="dungeon-progress-inner" style="width:${pct}%"></div></div>
+      <div class="dungeon-days">DAY ${d.progress} / ${d.days}</div>
+      <div class="btn-row">
+        <button class="btn" onclick="advanceDungeon()">LOG DAY PROGRESS</button>
+        <button class="btn danger small" onclick="abandonDungeon()">ABANDON</button>
+      </div>
+    </div>`;
+}
+
+/* ===================== TABS ===================== */
+const TAB_ORDER = ['quests','dungeon','shop'];
+
+function switchTab(tabName){
+  const current = document.querySelector('.tab.active').dataset.tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===tabName));
+  document.querySelectorAll('[id^="tab-"]').forEach(el=>el.classList.add('hidden'));
+  document.getElementById('tab-'+tabName).classList.remove('hidden');
+  if(current !== tabName) sfxSwipe();
+}
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=> switchTab(tab.dataset.tab));
+});
+
+document.getElementById('addRewardBtn').addEventListener('click', addRewardFromForm);
+document.getElementById('startDungeonBtn').addEventListener('click', startDungeon);
+
+/* ---- Swipe between tabs (Quests ↔ Dungeons ↔ Shop) ---- */
+(function enableSwipeNav(){
+  const wrap = document.querySelector('.wrap');
+  let startX = 0, startY = 0, tracking = false, isSwipe = false;
+
+  const SWIPE_THRESHOLD = 60;   // min horizontal distance to count as a swipe
+  const DIRECTION_LOCK = 1.5;   // horizontal movement must dominate vertical by this ratio
+
+  wrap.addEventListener('touchstart', (e)=>{
+    if(e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+    isSwipe = false;
+  }, {passive:true});
+
+  wrap.addEventListener('touchmove', (e)=>{
+    if(!tracking) return;
+    const dx = e.touches[0].clientX - startX;
+    const dy = e.touches[0].clientY - startY;
+    // Once movement clearly reads as a horizontal drag, mark it a swipe.
+    // This suppresses the eventual click/tap on whatever is under the finger.
+    if(Math.abs(dx) > 15 && Math.abs(dx) > Math.abs(dy) * DIRECTION_LOCK){
+      isSwipe = true;
+    }
+  }, {passive:true});
+
+  wrap.addEventListener('touchend', (e)=>{
+    if(!tracking) return;
+    tracking = false;
+    const endX = (e.changedTouches && e.changedTouches[0].clientX) || startX;
+    const endY = (e.changedTouches && e.changedTouches[0].clientY) || startY;
+    const dx = endX - startX;
+    const dy = endY - startY;
+
+    if(isSwipe && Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * DIRECTION_LOCK){
+      const current = document.querySelector('.tab.active').dataset.tab;
+      const idx = TAB_ORDER.indexOf(current);
+      if(dx < 0 && idx < TAB_ORDER.length - 1){
+        switchTab(TAB_ORDER[idx + 1]);   // swipe left → next tab
+      } else if(dx > 0 && idx > 0){
+        switchTab(TAB_ORDER[idx - 1]);   // swipe right → previous tab
+      }
+    }
+  }, {passive:true});
+
+  // If it was a swipe, block the resulting click on the element underneath
+  // (prevents accidentally ticking a quest or pressing a button mid-swipe).
+  wrap.addEventListener('click', (e)=>{
+    if(isSwipe){
+      e.stopPropagation();
+      e.preventDefault();
+      isSwipe = false;
+    }
+  }, true);
+})();
+
+/* ===================== AMBIENT MUSIC (fully synthesized — no external audio files, no copyright) ===================== */
+let audioCtx = null;
+let masterBus = null; // shared compressor all audio routes through, prevents clipping/static
+let musicPlaying = false;
+let musicNodes = [];
+
+function buildAmbientPad(){
+  // Kept deliberately simple: plain sustained sine tones, no filter, no LFO
+  // modulation. The previous version modulated a filter's frequency in real
+  // time, which on some devices produces exactly the kind of crackly "static"
+  // that was reported — removing that modulation removes the static.
+  // Still fully synthesized in-browser — no audio files, nothing to license.
+  ensureAudio();
+  const master = audioCtx.createGain();
+  master.gain.value = 0.0;
+  master.connect(masterBus);
+  master.gain.linearRampToValueAtTime(0.07, audioCtx.currentTime + 0.4);
+
+  const freqs = [130.81, 196.00, 261.63]; // C3, G3, C4 — simple, stable open fifth + octave
+  freqs.forEach((f)=>{
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = f;
+    const g = audioCtx.createGain();
+    g.gain.value = 0.6 / freqs.length;
+    osc.connect(g);
+    g.connect(master);
+    osc.start();
+    musicNodes.push(osc);
+  });
+
+  musicNodes.push(master);
+  return master;
+}
+
+function toggleMusic(){
+  const btn = document.getElementById('musicToggle');
+  const bgMusic = document.getElementById('bgMusic');
+
+  if(!musicPlaying){
+    ensureAudio();
+    bgMusic.volume = 0.35;
+
+    bgMusic.play().then(()=>{
+      musicPlaying = true;
+      btn.textContent = '🔊';
+      btn.classList.add('playing');
+    }).catch(()=>{
+      // Real track failed to load (e.g. no internet connection) —
+      // fall back to the fully synthesized pad so music still works offline.
+      buildAmbientPad();
+      musicPlaying = true;
+      btn.textContent = '🔊';
+      btn.classList.add('playing');
+    });
+  } else {
+    bgMusic.pause();
+    musicNodes.forEach(n=>{ try{ n.stop && n.stop(); n.disconnect && n.disconnect(); }catch(e){} });
+    musicNodes = [];
+    musicPlaying = false;
+    btn.textContent = '🔇';
+    btn.classList.remove('playing');
+  }
+}
+
+/* ===================== SOUND EFFECTS (synthesized — matched to each action) ===================== */
+function ensureAudio(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  if(!masterBus){
+    // Everything (music + every sound effect) routes through this single compressor.
+    // Without it, several sounds overlapping (e.g. music + a quest chime) can push
+    // the raw signal past 0dB and clip — which is exactly what produces that
+    // crackly "static" sound. The compressor gently reins peaks in instead.
+    masterBus = audioCtx.createDynamicsCompressor();
+    masterBus.threshold.value = -18;
+    masterBus.knee.value = 24;
+    masterBus.ratio.value = 8;
+    masterBus.attack.value = 0.003;
+    masterBus.release.value = 0.25;
+    masterBus.connect(audioCtx.destination);
+  }
+  return audioCtx;
+}
+
+// One short tone with a natural attack/decay envelope
+function playTone(freq, duration, type, gainVal, delay, glideTo){
+  const ctx = ensureAudio();
+  const t0 = ctx.currentTime + (delay || 0);
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.setValueAtTime(freq, t0);
+  if(glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, t0 + duration);
+  gain.gain.setValueAtTime(0, t0);
+  gain.gain.linearRampToValueAtTime(gainVal, t0 + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  osc.connect(gain); gain.connect(masterBus);
+  osc.start(t0); osc.stop(t0 + duration + 0.05);
+}
+
+// A quick burst of filtered noise — used for the metallic "coin" transient
+function playNoiseBurst(duration, gainVal, delay, filterFreq){
+  const ctx = ensureAudio();
+  const t0 = ctx.currentTime + (delay || 0);
+  const bufferSize = ctx.sampleRate * duration;
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for(let i=0;i<bufferSize;i++) data[i] = (Math.random()*2-1) * (1 - i/bufferSize);
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'highpass';
+  filter.frequency.value = filterFreq || 3000;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(gainVal, t0);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  noise.connect(filter); filter.connect(gain); gain.connect(masterBus);
+  noise.start(t0);
+}
+
+// --- Quest completed: bright, quick ascending chime (satisfying "yes" feedback) ---
+function sfxQuestComplete(){
+  playTone(523.25, 0.18, 'triangle', 0.20, 0);      // C5
+  playTone(659.25, 0.18, 'triangle', 0.20, 0.07);   // E5
+  playTone(783.99, 0.28, 'triangle', 0.17, 0.14);   // G5
+}
+
+// --- Quest unmarked: the same chime played in reverse/descending, soft (undo feel) ---
+function sfxQuestUndo(){
+  playTone(659.25, 0.14, 'sine', 0.13, 0);
+  playTone(523.25, 0.18, 'sine', 0.13, 0.06);
+}
+
+// --- Level up: triumphant rising arpeggio + a low hit underneath ---
+function sfxLevelUp(){
+  playTone(130.81, 0.5, 'sawtooth', 0.13, 0);         // low foundation hit
+  [523.25, 659.25, 783.99, 1046.5].forEach((f,i)=>{
+    playTone(f, 0.35, 'triangle', 0.18, i*0.09);
+  });
+}
+
+// --- Penalty issued: low, dissonant, descending — unsettling but brief ---
+function sfxPenalty(){
+  playTone(392.00, 0.3, 'sawtooth', 0.11, 0);
+  playTone(349.23, 0.3, 'sawtooth', 0.11, 0.12);
+  playTone(220.00, 0.5, 'sawtooth', 0.13, 0.24);
+}
+
+// --- Dungeon: single day logged — short, focused "progress" blip ---
+function sfxDungeonProgress(){
+  playTone(440, 0.12, 'square', 0.10, 0);
+  playTone(554.37, 0.18, 'square', 0.09, 0.05);
+}
+
+// --- Dungeon cleared: bigger heroic swell — bass + layered chime, longer than a normal level up ---
+function sfxDungeonClear(){
+  playTone(98.00, 0.7, 'sawtooth', 0.14, 0);
+  [261.63, 329.63, 392.00, 523.25, 659.25].forEach((f,i)=>{
+    playTone(f, 0.45, 'triangle', 0.15, i*0.08);
+  });
+}
+
+// --- Gold spent: metallic "cha-ching" — coin transient + a short bright pling ---
+function sfxGoldSpend(){
+  playNoiseBurst(0.08, 0.20, 0, 4000);
+  playTone(1046.5, 0.12, 'square', 0.11, 0.02);
+  playTone(1568.0, 0.18, 'sine', 0.10, 0.05);
+}
+
+// --- Switching tabs (swipe or tap): a soft, quick whoosh — subtle but audible now ---
+function sfxSwipe(){
+  playTone(280, 0.09, 'sine', 0.065, 0, 480);
+}
+
+/* ===================== WELCOME SEQUENCE ===================== */
+// Plays automatically — no "tap to begin" step. Music is completely separate
+// and only ever starts when the person taps the 🔇/🔊 button themselves, so
+// it's never competing with the intro for the browser's first-gesture rules.
+function runWelcomeSequence(){
+  document.getElementById('bootBarInner').classList.add('run');
+  setTimeout(()=>{
+    typeWriter('welcomeTypedText', 'WELCOME, USER', 55, ()=>{
+      document.getElementById('typeCursor').style.display = 'none';
+      setTimeout(dismissWelcome, 600);
+    });
+  }, 1400);
+}
+
+// Typewriter effect for the welcome title
+function typeWriter(elementId, text, speed, onDone){
+  const el = document.getElementById(elementId);
+  el.textContent = '';
+  let i = 0;
+  const interval = setInterval(()=>{
+    el.textContent += text.charAt(i);
+    i++;
+    if(i >= text.length){
+      clearInterval(interval);
+      if(onDone) onDone();
+    }
+  }, speed);
+}
+
+function dismissWelcome(){
+  const el = document.getElementById('welcomeOverlay');
+  el.classList.remove('show');
+  setTimeout(()=> el.remove(), 400);
+  if(state.penaltyQuests.some(q=>q.status==='pending')){
+    ensureAudio();
+    sfxPenalty();
+  }
+}
+
+/* ===================== INIT ===================== */
+checkDailyReset();
+render();
+runWelcomeSequence();
+if(state.penaltyQuests.some(q=>q.status==='pending')){
+  document.getElementById('penaltyOverlay').classList.add('show');
+}
+
+// Keep watching the clock while the app stays open — if midnight passes
+// during an active session (not just on next page load), reset immediately.
+setInterval(()=>{
+  if(state.questDate !== todayStr()){
+    checkDailyReset();
+    render();
+    if(state.penaltyQuests.some(q=>q.status==='pending')){
+      document.getElementById('penaltyOverlay').classList.add('show');
+    }
+  }
+}, 30000); // checked every 30s — reset itself always lands right at local midnight
+</script>
+</body>
+</html>
